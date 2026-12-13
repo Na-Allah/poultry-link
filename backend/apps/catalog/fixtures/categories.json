@@ -1,0 +1,16 @@
+[
+  {"model":"catalog.category","pk":"10000000-0000-0000-0000-000000000001","fields":{"name":"Live Birds","slug":"live-birds","parent":null,"created_at":"2026-01-01T00:00:00Z","updated_at":"2026-01-01T00:00:00Z"}},
+  {"model":"catalog.category","pk":"10000000-0000-0000-0000-000000000002","fields":{"name":"Broilers","slug":"broilers","parent":"10000000-0000-0000-0000-000000000001","created_at":"2026-01-01T00:00:00Z","updated_at":"2026-01-01T00:00:00Z"}},
+  {"model":"catalog.category","pk":"10000000-0000-0000-0000-000000000003","fields":{"name":"Layers","slug":"layers","parent":"10000000-0000-0000-0000-000000000001","created_at":"2026-01-01T00:00:00Z","updated_at":"2026-01-01T00:00:00Z"}},
+  {"model":"catalog.category","pk":"10000000-0000-0000-0000-000000000004","fields":{"name":"Cockerels","slug":"cockerels","parent":"10000000-0000-0000-0000-000000000001","created_at":"2026-01-01T00:00:00Z","updated_at":"2026-01-01T00:00:00Z"}},
+  {"model":"catalog.category","pk":"10000000-0000-0000-0000-000000000005","fields":{"name":"Turkeys","slug":"turkeys","parent":"10000000-0000-0000-0000-000000000001","created_at":"2026-01-01T00:00:00Z","updated_at":"2026-01-01T00:00:00Z"}},
+  {"model":"catalog.category","pk":"10000000-0000-0000-0000-000000000006","fields":{"name":"Ducks","slug":"ducks","parent":"10000000-0000-0000-0000-000000000001","created_at":"2026-01-01T00:00:00Z","updated_at":"2026-01-01T00:00:00Z"}},
+  {"model":"catalog.category","pk":"10000000-0000-0000-0000-000000000007","fields":{"name":"Day-old chicks","slug":"day-old-chicks","parent":"10000000-0000-0000-0000-000000000001","created_at":"2026-01-01T00:00:00Z","updated_at":"2026-01-01T00:00:00Z"}},
+  {"model":"catalog.category","pk":"10000000-0000-0000-0000-000000000008","fields":{"name":"Eggs","slug":"eggs","parent":null,"created_at":"2026-01-01T00:00:00Z","updated_at":"2026-01-01T00:00:00Z"}},
+  {"model":"catalog.category","pk":"10000000-0000-0000-0000-000000000009","fields":{"name":"Feeds & supplements","slug":"feeds-supplements","parent":null,"created_at":"2026-01-01T00:00:00Z","updated_at":"2026-01-01T00:00:00Z"}},
+  {"model":"catalog.category","pk":"10000000-0000-0000-0000-000000000010","fields":{"name":"Starter","slug":"starter","parent":"10000000-0000-0000-0000-000000000009","created_at":"2026-01-01T00:00:00Z","updated_at":"2026-01-01T00:00:00Z"}},
+  {"model":"catalog.category","pk":"10000000-0000-0000-0000-000000000011","fields":{"name":"Grower","slug":"grower","parent":"10000000-0000-0000-0000-000000000009","created_at":"2026-01-01T00:00:00Z","updated_at":"2026-01-01T00:00:00Z"}},
+  {"model":"catalog.category","pk":"10000000-0000-0000-0000-000000000012","fields":{"name":"Finisher","slug":"finisher","parent":"10000000-0000-0000-0000-000000000009","created_at":"2026-01-01T00:00:00Z","updated_at":"2026-01-01T00:00:00Z"}},
+  {"model":"catalog.category","pk":"10000000-0000-0000-0000-000000000013","fields":{"name":"Layer mash","slug":"layer-mash","parent":"10000000-0000-0000-0000-000000000009","created_at":"2026-01-01T00:00:00Z","updated_at":"2026-01-01T00:00:00Z"}},
+  {"model":"catalog.category","pk":"10000000-0000-0000-0000-000000000014","fields":{"name":"Additives","slug":"additives","parent":"10000000-0000-0000-0000-000000000009","created_at":"2026-01-01T00:00:00Z","updated_at":"2026-01-01T00:00:00Z"}}
+]
