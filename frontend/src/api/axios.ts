@@ -1,18 +1,18 @@
+
 import axios from 'axios'
 
 export function getApiBaseUrl() {
   const configured = import.meta.env.VITE_API_URL as string | undefined
+
   if (configured) {
-    try {
-      const configuredUrl = new URL(configured)
-      if (configuredUrl.hostname === 'localhost' || configuredUrl.hostname === '127.0.0.1') {
-        return `${configuredUrl.protocol}//${window.location.hostname}:${configuredUrl.port || '8000'}${configuredUrl.pathname.replace(/\/$/, '')}`
-      }
-    } catch {
-      return configured
-    }
+    return configured.replace(/\/+$/, '')
   }
-  return `${window.location.protocol}//${window.location.hostname}:8000/api/v1`
+
+  if (import.meta.env.DEV) {
+    return 'http://localhost:8000/api/v1'
+  }
+
+  throw new Error('VITE_API_URL is not configured for production')
 }
 
 const api = axios.create({
@@ -33,14 +33,18 @@ async function refreshAccessToken() {
       if (!currentRefresh) return null
 
       try {
-        const response = await axios.post(`${getApiBaseUrl()}/auth/refresh/`, {
-          refresh: currentRefresh,
-        })
+        const response = await axios.post(
+          `${getApiBaseUrl()}/auth/refresh/`,
+          { refresh: currentRefresh },
+        )
+
         const nextAccess = response.data.access as string
         setAccessToken(nextAccess)
+
         if (response.data.refresh) {
           localStorage.setItem('poultry_link_refresh', response.data.refresh)
         }
+
         return nextAccess
       } catch {
         const latestRefresh = localStorage.getItem('poultry_link_refresh')
@@ -59,6 +63,7 @@ async function refreshAccessToken() {
   if (navigator.locks) {
     return navigator.locks.request('poultry-link-refresh-token', refresh)
   }
+
   return refresh()
 }
 
@@ -73,11 +78,16 @@ api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const original = error.config
+
     if (error.response?.status !== 401 || original?._retry) {
       return Promise.reject(error)
     }
+
     original._retry = true
-    if (!localStorage.getItem('poultry_link_refresh')) return Promise.reject(error)
+
+    if (!localStorage.getItem('poultry_link_refresh')) {
+      return Promise.reject(error)
+    }
 
     if (!refreshPromise) {
       refreshPromise = refreshAccessToken().finally(() => {
@@ -86,8 +96,11 @@ api.interceptors.response.use(
     }
 
     const nextAccess = await refreshPromise
+
     if (!nextAccess) return Promise.reject(error)
+
     original.headers.Authorization = `Bearer ${nextAccess}`
+
     return api(original)
   },
 )
