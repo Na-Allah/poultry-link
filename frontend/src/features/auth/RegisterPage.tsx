@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Eye, EyeOff, LockKeyhole, Mail, Phone, Store, UserRound } from 'lucide-react'
+import { Eye, EyeOff, LoaderCircle, LockKeyhole, Mail, Phone, Store, UserRound } from 'lucide-react'
 import { Banner } from '../../components/Banner'
 import { Button } from '../../components/Button'
 import { Input } from '../../components/Input'
@@ -31,6 +31,7 @@ export function RegisterPage() {
   const [visible, setVisible] = useState(false)
   const [error, setError] = useState('')
   const [consent, setConsent] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const navigate = useNavigate()
 
   const submit = async (event: FormEvent) => {
@@ -48,6 +49,7 @@ export function RegisterPage() {
       setError('Please accept the Terms of Service and Privacy Policy')
       return
     }
+    setIsSubmitting(true)
     try {
       await registerAccount({
         full_name: fullName,
@@ -58,6 +60,8 @@ export function RegisterPage() {
       navigate('/verify', { state: { identifier: email || phone, accountType } })
     } catch (err: unknown) {
       setError(getRegistrationError(err))
+    } finally {
+      setIsSubmitting(false)
     }
   }
 
@@ -101,7 +105,9 @@ export function RegisterPage() {
           <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 accent-primary" />
           <span>I agree to the <span className="text-primary">Terms of Service</span> and <span className="text-primary">Privacy Policy</span></span>
         </label>
-        <Button className="w-full" type="submit">Create Account <span aria-hidden="true">→</span></Button>
+        <Button className="w-full" type="submit" disabled={isSubmitting}>
+          {isSubmitting ? <><LoaderCircle className="mr-2 inline size-4 animate-spin" aria-hidden="true" />Creating account...</> : <>Create Account <span aria-hidden="true">→</span></>}
+        </Button>
       </form>
       <p className="mt-4 text-center text-sm text-muted">Already have an account? <Link className="font-semibold text-primary" to="/login">Login here</Link></p>
     </AuthShell>

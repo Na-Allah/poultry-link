@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react'
+import { Eye, EyeOff, LoaderCircle, LockKeyhole, Mail } from 'lucide-react'
 import { Button } from '../../components/Button'
 import { Input } from '../../components/Input'
 import { Banner } from '../../components/Banner'
@@ -12,18 +12,22 @@ export function LoginPage() {
   const [password, setPassword] = useState('')
   const [visible, setVisible] = useState(false)
   const [error, setError] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const { login } = useAuth()
   const navigate = useNavigate()
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()
     setError('')
+    setIsSubmitting(true)
     try {
       await login(identifier, password)
       navigate('/')
     } catch (err: unknown) {
       const responseDetail = (err as { response?: { data?: { detail?: string } } }).response?.data?.detail
       setError(responseDetail || 'Unable to sign in. Check your connection and API server.')
+    } finally {
+      setIsSubmitting(false)
     }
   }
 
@@ -47,7 +51,9 @@ export function LoginPage() {
           <label className="flex items-center gap-2 text-muted"><input type="checkbox" className="accent-primary" /> Remember me</label>
           <Link className="font-medium text-primary" to="/forgot-password">Forgot Password?</Link>
         </div>
-        <Button className="w-full" type="submit">Login <span aria-hidden="true">→</span></Button>
+        <Button className="w-full" type="submit" disabled={isSubmitting}>
+          {isSubmitting ? <><LoaderCircle className="mr-2 inline size-4 animate-spin" aria-hidden="true" />Signing in...</> : <>Login <span aria-hidden="true">→</span></>}
+        </Button>
       </form>
       <p className="mt-7 text-center text-sm text-muted">
         Don’t have an account? <Link className="font-semibold text-primary" to="/register">Register here</Link>
