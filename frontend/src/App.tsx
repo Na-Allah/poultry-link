@@ -17,36 +17,57 @@ import { OrdersPage } from './features/orders/OrdersPage'
 import { OrderDetailPage } from './features/orders/OrderDetailPage'
 import { PaymentReturnPage } from './features/payments/PaymentReturnPage'
 import { ProfileEditPage } from './features/auth/ProfileEditPage'
+import { OnboardingPage } from './features/onboarding/OnboardingPage'
+import { useAuth } from './features/auth/AuthContext'
 
 function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <CartProvider>
-          <Routes>
-            <Route element={<ProtectedRoute />}>
-              <Route path="/profile" element={<ProfileEditPage />} />
-              <Route path="/seller/dashboard" element={<SellerDashboardPage />} />
-              <Route path="/checkout" element={<CheckoutPage />} />
-              <Route path="/orders" element={<OrdersPage role="buyer" />} />
-              <Route path="/seller/orders" element={<OrdersPage role="seller" />} />
-              <Route path="/orders/:id" element={<OrderDetailPage />} />
-              <Route path="/payments/return" element={<PaymentReturnPage />} />
-            </Route>
-            <Route path="/" element={<BrowsePage />} />
-            <Route path="/listings/:id" element={<ListingDetailPage />} />
-            <Route path="/sellers/:id" element={<SellerProfilePage />} />
-            <Route path="/cart" element={<CartPage />} />
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/register" element={<RegisterPage />} />
-            <Route path="/verify" element={<VerifyOtpPage />} />
-            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-            <Route path="/reset-password" element={<ResetPasswordPage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </CartProvider>
+        <AppRoutes />
       </AuthProvider>
     </BrowserRouter>
+  )
+}
+
+function AppRoutes() {
+  const { user, loading } = useAuth()
+
+  return (
+    <CartProvider>
+      <Routes>
+        <Route element={<ProtectedRoute />}>
+          <Route path="/profile" element={<ProfileEditPage />} />
+          <Route path="/seller/dashboard" element={<SellerDashboardPage />} />
+          <Route path="/checkout" element={<CheckoutPage />} />
+          <Route path="/orders" element={<OrdersPage role="buyer" />} />
+          <Route path="/seller/orders" element={<OrdersPage role="seller" />} />
+          <Route path="/orders/:id" element={<OrderDetailPage />} />
+          <Route path="/payments/return" element={<PaymentReturnPage />} />
+        </Route>
+        <Route
+          path="/"
+          element={
+            loading ? (
+              <div className="grid min-h-svh place-items-center text-muted">Loading...</div>
+            ) : user ? (
+              <BrowsePage />
+            ) : (
+              <OnboardingPage />
+            )
+          }
+        />
+        <Route path="/listings/:id" element={<ListingDetailPage />} />
+        <Route path="/sellers/:id" element={<SellerProfilePage />} />
+        <Route path="/cart" element={<CartPage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/verify" element={<VerifyOtpPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </CartProvider>
   )
 }
 
