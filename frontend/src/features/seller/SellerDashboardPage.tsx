@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Boxes, Clock3, Package, ShoppingBag } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Badge } from '../../components/Badge'
 import { Button } from '../../components/Button'
@@ -68,6 +68,7 @@ export function SellerDashboardPage() {
   })
   const [showForm, setShowForm] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
+  const listingFormRef = useRef<HTMLDivElement>(null)
   const [bankCode, setBankCode] = useState('')
   const [accountNumber, setAccountNumber] = useState('')
   const [listingDraft, setListingDraft] = useState<Record<string, string | number>>({
@@ -85,6 +86,12 @@ export function SellerDashboardPage() {
     status: 'draft',
   })
   const [image, setImage] = useState<File | null>(null)
+
+  useEffect(() => {
+    if (showForm) {
+      listingFormRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+  }, [showForm, editingId])
 
   const saveListing = useMutation({
     mutationFn: async () => {
@@ -255,29 +262,31 @@ export function SellerDashboardPage() {
         </Card>
       </section>
 
-      {showForm && (
-        <Card className="mt-6 overflow-hidden p-4 sm:p-6">
-          <h2 className="text-xl font-semibold">{editingId ? 'Edit Listing' : 'Create Listing'}</h2>
-          {profile.status !== 'verified' && <p className="mt-2 rounded-lg bg-accent-soft p-3 text-sm text-accent-ink">Your profile is pending admin verification. Save your listing as a draft now.</p>}
-          <form className="mt-5 grid min-w-0 gap-4 md:grid-cols-2" onSubmit={(event) => { event.preventDefault(); saveListing.mutate() }}>
-            <label className="min-w-0 md:col-span-2"><span className="mb-1 block text-sm font-medium">Title</span><Input value={String(listingDraft.title)} onChange={(event) => setListingDraft({ ...listingDraft, title: event.target.value })} required /></label>
-            <label className="min-w-0 md:col-span-2"><span className="mb-1 block text-sm font-medium">Description</span><textarea className="min-h-28 w-full min-w-0 max-w-full rounded-lg border border-line bg-surface p-3" value={String(listingDraft.description)} onChange={(event) => setListingDraft({ ...listingDraft, description: event.target.value })} required /></label>
-            <label className="min-w-0"><span className="mb-1 block text-sm font-medium">Category</span><select className="w-full min-w-0 max-w-full rounded-lg border border-line bg-surface p-2.5" value={String(listingDraft.category)} onChange={(event) => setListingDraft({ ...listingDraft, category: event.target.value })} required><option value="">Select category</option>{categoriesQuery.data?.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
-            <label className="min-w-0"><span className="mb-1 block text-sm font-medium">Status</span><select className="w-full min-w-0 max-w-full rounded-lg border border-line bg-surface p-2.5" value={String(listingDraft.status)} onChange={(event) => setListingDraft({ ...listingDraft, status: event.target.value })}><option value="draft">Draft</option><option value="active" disabled={profile.status !== 'verified'}>Active</option><option value="paused">Paused</option><option value="sold_out">Sold out</option></select></label>
-            <label className="min-w-0"><span className="mb-1 block text-sm font-medium">Price (₦)</span><Input type="number" min="0.01" step="0.01" value={String(listingDraft.price)} onChange={(event) => setListingDraft({ ...listingDraft, price: event.target.value })} required /></label>
-            <label className="min-w-0"><span className="mb-1 block text-sm font-medium">Unit</span><select className="w-full min-w-0 max-w-full rounded-lg border border-line bg-surface p-2.5" value={String(listingDraft.unit)} onChange={(event) => setListingDraft({ ...listingDraft, unit: event.target.value })}>{['bird','crate','bag','kg','dozen'].map((unit) => <option key={unit} value={unit}>{unit}</option>)}</select></label>
-            <label className="min-w-0"><span className="mb-1 block text-sm font-medium">Quantity available</span><Input type="number" min="0" value={String(listingDraft.quantity_available)} onChange={(event) => setListingDraft({ ...listingDraft, quantity_available: Number(event.target.value) })} required /></label>
-            <label className="min-w-0"><span className="mb-1 block text-sm font-medium">Minimum order</span><Input type="number" min="1" value={String(listingDraft.min_order_qty)} onChange={(event) => setListingDraft({ ...listingDraft, min_order_qty: Number(event.target.value) })} required /></label>
-            <label className="min-w-0"><span className="mb-1 block text-sm font-medium">State</span><Input value={String(listingDraft.state)} onChange={(event) => setListingDraft({ ...listingDraft, state: event.target.value })} required /></label>
-            <label className="min-w-0"><span className="mb-1 block text-sm font-medium">LGA</span><Input value={String(listingDraft.lga)} onChange={(event) => setListingDraft({ ...listingDraft, lga: event.target.value })} required /></label>
-            <label className="min-w-0"><span className="mb-1 block text-sm font-medium">Breed (optional)</span><Input value={String(listingDraft.breed)} onChange={(event) => setListingDraft({ ...listingDraft, breed: event.target.value })} /></label>
-            <label className="min-w-0"><span className="mb-1 block text-sm font-medium">Age in weeks (optional)</span><Input type="number" min="0" value={String(listingDraft.age_weeks)} onChange={(event) => setListingDraft({ ...listingDraft, age_weeks: event.target.value })} /></label>
-            <label className="min-w-0 md:col-span-2"><span className="mb-1 block text-sm font-medium">Image (JPEG, PNG or WebP, max 5 MB)</span><input className="block w-full max-w-full text-sm" type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setImage(event.target.files?.[0] ?? null)} /></label>
-            {saveListing.isError && <p className="text-sm text-danger md:col-span-2">Could not save the listing.</p>}
-            <div className="flex gap-3 md:col-span-2"><Button type="submit" disabled={saveListing.isPending}>{saveListing.isPending ? 'Saving...' : 'Save Listing'}</Button><Button type="button" variant="secondary" onClick={() => setShowForm(false)}>Cancel</Button></div>
-          </form>
-        </Card>
-      )}
+      <div ref={listingFormRef} className="scroll-mt-4">
+        {showForm && (
+          <Card className="mt-6 overflow-hidden p-4 sm:p-6">
+            <h2 className="text-xl font-semibold">{editingId ? 'Edit Listing' : 'Create Listing'}</h2>
+            {profile.status !== 'verified' && <p className="mt-2 rounded-lg bg-accent-soft p-3 text-sm text-accent-ink">Your profile is pending admin verification. Save your listing as a draft now.</p>}
+            <form className="mt-5 grid min-w-0 gap-4 md:grid-cols-2" onSubmit={(event) => { event.preventDefault(); saveListing.mutate() }}>
+              <label className="min-w-0 md:col-span-2"><span className="mb-1 block text-sm font-medium">Title</span><Input value={String(listingDraft.title)} onChange={(event) => setListingDraft({ ...listingDraft, title: event.target.value })} required /></label>
+              <label className="min-w-0 md:col-span-2"><span className="mb-1 block text-sm font-medium">Description</span><textarea className="min-h-28 w-full min-w-0 max-w-full rounded-lg border border-line bg-surface p-3" value={String(listingDraft.description)} onChange={(event) => setListingDraft({ ...listingDraft, description: event.target.value })} required /></label>
+              <label className="min-w-0"><span className="mb-1 block text-sm font-medium">Category</span><select className="w-full min-w-0 max-w-full rounded-lg border border-line bg-surface p-2.5" value={String(listingDraft.category)} onChange={(event) => setListingDraft({ ...listingDraft, category: event.target.value })} required><option value="">Select category</option>{categoriesQuery.data?.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
+              <label className="min-w-0"><span className="mb-1 block text-sm font-medium">Status</span><select className="w-full min-w-0 max-w-full rounded-lg border border-line bg-surface p-2.5" value={String(listingDraft.status)} onChange={(event) => setListingDraft({ ...listingDraft, status: event.target.value })}><option value="draft">Draft</option><option value="active" disabled={profile.status !== 'verified'}>Active</option><option value="paused">Paused</option><option value="sold_out">Sold out</option></select></label>
+              <label className="min-w-0"><span className="mb-1 block text-sm font-medium">Price (₦)</span><Input type="number" min="0.01" step="0.01" value={String(listingDraft.price)} onChange={(event) => setListingDraft({ ...listingDraft, price: event.target.value })} required /></label>
+              <label className="min-w-0"><span className="mb-1 block text-sm font-medium">Unit</span><select className="w-full min-w-0 max-w-full rounded-lg border border-line bg-surface p-2.5" value={String(listingDraft.unit)} onChange={(event) => setListingDraft({ ...listingDraft, unit: event.target.value })}>{['bird','crate','bag','kg','dozen'].map((unit) => <option key={unit} value={unit}>{unit}</option>)}</select></label>
+              <label className="min-w-0"><span className="mb-1 block text-sm font-medium">Quantity available</span><Input type="number" min="0" value={String(listingDraft.quantity_available)} onChange={(event) => setListingDraft({ ...listingDraft, quantity_available: Number(event.target.value) })} required /></label>
+              <label className="min-w-0"><span className="mb-1 block text-sm font-medium">Minimum order</span><Input type="number" min="1" value={String(listingDraft.min_order_qty)} onChange={(event) => setListingDraft({ ...listingDraft, min_order_qty: Number(event.target.value) })} required /></label>
+              <label className="min-w-0"><span className="mb-1 block text-sm font-medium">State</span><Input value={String(listingDraft.state)} onChange={(event) => setListingDraft({ ...listingDraft, state: event.target.value })} required /></label>
+              <label className="min-w-0"><span className="mb-1 block text-sm font-medium">LGA</span><Input value={String(listingDraft.lga)} onChange={(event) => setListingDraft({ ...listingDraft, lga: event.target.value })} required /></label>
+              <label className="min-w-0"><span className="mb-1 block text-sm font-medium">Breed (optional)</span><Input value={String(listingDraft.breed)} onChange={(event) => setListingDraft({ ...listingDraft, breed: event.target.value })} /></label>
+              <label className="min-w-0"><span className="mb-1 block text-sm font-medium">Age in weeks (optional)</span><Input type="number" min="0" value={String(listingDraft.age_weeks)} onChange={(event) => setListingDraft({ ...listingDraft, age_weeks: event.target.value })} /></label>
+              <label className="min-w-0 md:col-span-2"><span className="mb-1 block text-sm font-medium">Image (JPEG, PNG or WebP, max 5 MB)</span><input className="block w-full max-w-full text-sm" type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setImage(event.target.files?.[0] ?? null)} /></label>
+              {saveListing.isError && <p className="text-sm text-danger md:col-span-2">Could not save the listing.</p>}
+              <div className="flex gap-3 md:col-span-2"><Button type="submit" disabled={saveListing.isPending}>{saveListing.isPending ? 'Saving...' : 'Save Listing'}</Button><Button type="button" variant="secondary" onClick={() => setShowForm(false)}>Cancel</Button></div>
+            </form>
+          </Card>
+        )}
+      </div>
 
       <section className="mt-8">
         <h2 className="text-xl font-semibold">My Listings</h2>
