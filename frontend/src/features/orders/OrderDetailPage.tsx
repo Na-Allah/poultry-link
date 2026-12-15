@@ -140,23 +140,23 @@ export function OrderDetailPage() {
                   required
                 />
               )}
-              <Button className="mt-3 w-full" onClick={() => paymentMutation.mutate()} disabled={paymentMutation.isPending || (!user?.email && !paymentEmail.trim())}>
+              <Button className="mt-3 w-full" onClick={() => paymentMutation.mutate()} disabled={paymentMutation.isPending || (!user?.email && !paymentEmail.trim())} aria-busy={paymentMutation.isPending}>
                 {paymentMutation.isPending ? 'Connecting to Paystack...' : 'Pay securely with Paystack'}
               </Button>
-              <Button variant="destructive" className="mt-2 w-full" onClick={() => cancelMutation.mutate()} disabled={cancelMutation.isPending}>
-                Cancel Order
+              <Button variant="destructive" className="mt-2 w-full" onClick={() => cancelMutation.mutate()} disabled={cancelMutation.isPending} aria-busy={cancelMutation.isPending}>
+                {cancelMutation.isPending ? 'Cancelling order...' : 'Cancel Order'}
               </Button>
             </>
           )}
           {!isBuyer && order.status === 'PAID' && (
-            <Button className="mt-5 w-full" onClick={() => shipMutation.mutate()} disabled={shipMutation.isPending}>
-              Mark Shipped
+            <Button className="mt-5 w-full" onClick={() => shipMutation.mutate()} disabled={shipMutation.isPending} aria-busy={shipMutation.isPending}>
+              {shipMutation.isPending ? 'Marking as shipped...' : 'Mark Shipped'}
             </Button>
           )}
           {isBuyer && order.status === 'SHIPPED' && (
             <>
-              <Button className="mt-5 w-full" onClick={() => confirmMutation.mutate()} disabled={confirmMutation.isPending}>
-                Confirm Received
+              <Button className="mt-5 w-full" onClick={() => confirmMutation.mutate()} disabled={confirmMutation.isPending} aria-busy={confirmMutation.isPending}>
+                {confirmMutation.isPending ? 'Confirming receipt...' : 'Confirm Received'}
               </Button>
               <label className="mt-4 block text-sm font-medium" htmlFor="dispute-reason">Dispute reason</label>
               <textarea
@@ -166,7 +166,7 @@ export function OrderDetailPage() {
                 onChange={(event) => setDisputeReason(event.target.value)}
                 maxLength={1000}
               />
-              <Button variant="destructive" className="mt-2 w-full" onClick={() => disputeMutation.mutate()} disabled={disputeMutation.isPending || !disputeReason.trim()}>
+              <Button variant="destructive" className="mt-2 w-full" onClick={() => disputeMutation.mutate()} disabled={disputeMutation.isPending || !disputeReason.trim()} aria-busy={disputeMutation.isPending}>
                 {disputeMutation.isPending ? 'Opening dispute...' : 'Open Dispute'}
               </Button>
             </>
@@ -203,7 +203,7 @@ export function OrderDetailPage() {
                 onChange={(event) => setReviewComment(event.target.value)}
                 maxLength={1000}
               />
-              <Button className="mt-2 w-full" onClick={() => reviewMutation.mutate()} disabled={reviewMutation.isPending}>
+              <Button className="mt-2 w-full" onClick={() => reviewMutation.mutate()} disabled={reviewMutation.isPending} aria-busy={reviewMutation.isPending}>
                 {reviewMutation.isPending ? 'Submitting...' : 'Submit Review'}
               </Button>
             </div>
@@ -211,8 +211,8 @@ export function OrderDetailPage() {
           {isBuyer && reviewQuery.data && (
             <Banner tone="trust" className="mt-5">You reviewed this order: {reviewQuery.data.rating}/5.</Banner>
           )}
-          {(cancelMutation.isError || shipMutation.isError || confirmMutation.isError || paymentMutation.isError) && (
-            <p className="mt-3 text-sm text-danger">The order action could not be completed.</p>
+          {(cancelMutation.isError || shipMutation.isError || confirmMutation.isError || paymentMutation.isError || disputeMutation.isError || reviewMutation.isError) && (
+            <p className="mt-3 text-sm text-danger" role="alert">The order action could not be completed.</p>
           )}
         </aside>
       </div>
